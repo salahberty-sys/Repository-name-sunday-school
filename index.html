@@ -772,10 +772,15 @@ function parseBirth(b){
   m=s.match(/(\d{1,2})\D+(\d{1,2})\D+(\d{4})/);if(m)return{y:+m[3],m:+m[2],d:+m[1]};
   return null;
 }
-function showBirthdays(){
-  const now=new Date(),mo=now.getMonth()+1;
+function showBirthdays(sel){
+  const now=new Date(),mo=sel||now.getMonth()+1;
   const c=$('dcard');c.innerHTML='';
   const h3=document.createElement('h3');h3.textContent='🎂 أعياد ميلاد '+AR_MONTHS[mo-1];c.appendChild(h3);
+  const pick=document.createElement('select');pick.id='bdmonth';pick.setAttribute('aria-label','اختار الشهر');
+  pick.style.cssText='width:100%;padding:10px;margin:0 0 10px;border-radius:12px;border:2px solid #c9c0ea;font:inherit;font-weight:700;background:#fff;color:#2a2360';
+  AR_MONTHS.forEach((n,i)=>{const o=document.createElement('option');o.value=i+1;o.textContent=n;if(i+1===mo)o.selected=true;pick.appendChild(o)});
+  pick.onchange=()=>showBirthdays(+pick.value);
+  c.appendChild(pick);
   const list=D.map(k=>({k,p:parseBirth(k.b)})).filter(x=>x.p&&x.p.m===mo).sort((a,b)=>a.p.d-b.p.d);
   const s=document.createElement('div');s.className='dsub';
   if(!D.length)s.textContent='مفيش بيانات أطفال على الجهاز ده. ادخل 📇 الأطفال واستورد ملف الإكسل الأول.';
@@ -783,7 +788,7 @@ function showBirthdays(){
   c.appendChild(s);
   list.forEach(({k,p})=>{
     const d=document.createElement('div');d.className='dline';
-    const l=document.createElement('span');l.className='dl';l.textContent=p.d+' '+AR_MONTHS[mo-1]+(p.d===now.getDate()?' 🎉 النهاردة':'');
+    const l=document.createElement('span');l.className='dl';l.textContent=p.d+' '+AR_MONTHS[mo-1]+(mo===now.getMonth()+1&&p.d===now.getDate()?' 🎉 النهاردة':'');
     const v=document.createElement('span');v.className='dv';v.textContent=k.n+(p.y>1900?' ('+(now.getFullYear()-p.y)+' سنة)':'');
     d.append(l,v);c.appendChild(d);
   });
