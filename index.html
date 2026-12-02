@@ -169,6 +169,17 @@ header,#segs,#race,#board{position:relative;z-index:1}
 #lk.show{display:block}#lk h3{margin:0 0 10px;font-size:clamp(17px,4.6vw,21px)}
 #lk a{display:inline-block;margin:4px;padding:9px 14px;border-radius:30px;background:#ffffff22;color:inherit;text-decoration:none;font-weight:700}
 #lk small{display:block;opacity:.75;margin-top:6px}
+#wb{position:fixed;inset:0;z-index:90;background:#2a2360;display:none;flex-direction:column;direction:rtl}
+#wb.show{display:flex}
+#wbt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;background:#0f0e33}
+#wbt button.tool.on{outline:3px solid var(--mint)}
+#wbt .cb{width:30px;height:30px;border-radius:50%;border:3px solid #fff8;padding:0;cursor:pointer}
+#wbt .cb.on{border-color:#ffd54a;transform:scale(1.15)}
+#wbt input[type=range]{width:90px}
+#wbs{flex:1;position:relative;overflow:hidden;background:#fff}
+#wbc{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#wbi{position:absolute;display:none;touch-action:none;cursor:move;outline:2px dashed #1e88e5;user-select:none;-webkit-user-drag:none}
+#wbf{position:absolute;top:8px;left:8px;display:none;gap:6px;z-index:2}
 </style>
 </head>
 <body>
@@ -295,6 +306,22 @@ header,#segs,#race,#board{position:relative;z-index:1}
   <div class="adates"><button class="tool" id="hprev">◀</button><span id="hmon" style="font-weight:900;font-size:18px"></span><button class="tool" id="hnext">▶</button></div>
   <div id="hl" style="padding-bottom:20px"></div>
   <div class="dnote">كل ما تضغط «أسبوع جديد» نقط الأطفال بتتسجل هنا قبل ما تتصفّر 🔒</div>
+</section>
+<section id="wb">
+  <div id="wbt">
+    <button class="tool on" id="wbpen">✏️ قلم</button>
+    <button class="tool" id="wber">🧽 ممحاة</button>
+    <button class="tool" id="wbtx">🔤 كتابة</button>
+    <button class="tool" id="wbim">🖼️ صورة</button>
+    <input type="file" id="wbfile" accept="image/*" style="display:none">
+    <span id="wbcols"></span>
+    <input type="range" id="wbsz" min="2" max="30" value="6" aria-label="الحجم">
+    <button class="tool" id="wbun">↩️ تراجع</button>
+    <button class="tool" id="wbcl">🗑️ مسح</button>
+    <button class="tool" id="wbsv">⬇️ حفظ صورة</button>
+    <button class="tool go" id="wbx" style="margin-inline-start:auto">رجوع</button>
+  </div>
+  <div id="wbs"><canvas id="wbc"></canvas><img id="wbi" alt=""><div id="wbf"><button class="tool go" id="wbok">✔ تثبيت</button><button class="tool" id="wbbig">➕</button><button class="tool" id="wbsm">➖</button><button class="tool" id="wbno">✖</button></div></div>
 </section>
 <section id="win">
   <h1>🏆 أبطال النهاردة 🏆</h1>
@@ -545,6 +572,7 @@ function updateLinks(){
   if(!x){$('lkb').innerHTML='';return}
   $('lkh').textContent=x[0];$('lks').textContent=x[2];$('lkb').innerHTML='';
   x[1].forEach(([t,u])=>{const a=document.createElement('a');a.textContent=t;a.href=u;a.target='_blank';a.rel='noopener';$('lkb').appendChild(a)});
+  if(S.segs[S.cur]==='الدرس'){const b=document.createElement('button');b.className='tool go';b.id='wbopen';b.style.margin='4px';b.textContent='🖍️ سبورة الدرس';b.onclick=()=>window.openBoard&&window.openBoard();$('lkb').appendChild(b)}
 }
 function renderSegs(){
   $('segs').innerHTML='';
@@ -1116,6 +1144,75 @@ $('dfile').onchange=async e=>{
 };
 
 render();
+</script>
+<script>
+/* ---------- سبورة الدرس: رسم وكتابة وصور. بتفضل على الجهاز وفي الذاكرة بس، مش بتتحفظ في أي مكان ---------- */
+(function(){
+const g=id=>document.getElementById(id);
+const wb=g('wb'),cv=g('wbc'),cx=cv.getContext('2d',{willReadFrequently:true}),st=g('wbs'),fi=g('wbi'),ff=g('wbf');
+const COLORS=['#111111','#e53935','#1e88e5','#2e7d32','#f9a825','#8e24aa'];
+let tool='pen',color=COLORS[0],size=6,drawing=false,last=null,undo=[],fw=0,fx=0,fy=0,fUrl=null,dragging=null,inited=false;
+const dpr=()=>Math.min(window.devicePixelRatio||1,2);
+function fit(){
+  const w=Math.max(1,Math.round(st.clientWidth*dpr())),h=Math.max(1,Math.round(st.clientHeight*dpr()));
+  if(inited&&cv.width===w&&cv.height===h)return;
+  let tmp=null;
+  if(inited){tmp=document.createElement('canvas');tmp.width=cv.width;tmp.height=cv.height;tmp.getContext('2d').drawImage(cv,0,0)}
+  cv.width=w;cv.height=h;cx.fillStyle='#fff';cx.fillRect(0,0,w,h);
+  if(tmp)cx.drawImage(tmp,0,0);
+  if(!inited||!tmp)undo=[];
+  inited=true;
+}
+const snap=()=>{try{undo.push(cx.getImageData(0,0,cv.width,cv.height));if(undo.length>8)undo.shift()}catch(e){}};
+const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}};
+function setTool(t){tool=t;[['wbpen','pen'],['wber','er'],['wbtx','tx']].forEach(([i,n])=>g(i).classList.toggle('on',n===t));cv.style.cursor=t==='tx'?'text':'crosshair'}
+const cols=g('wbcols');
+COLORS.forEach((c,i)=>{const b=document.createElement('button');b.className='cb'+(i?'':' on');b.style.background=c;b.setAttribute('aria-label','لون');
+  b.onclick=()=>{color=c;[...cols.children].forEach(x=>x.classList.remove('on'));b.classList.add('on');if(tool==='er')setTool('pen')};cols.appendChild(b)});
+g('wbpen').onclick=()=>setTool('pen');g('wber').onclick=()=>setTool('er');g('wbtx').onclick=()=>setTool('tx');
+g('wbsz').oninput=e=>{size=+e.target.value};
+cv.addEventListener('pointerdown',e=>{
+  const p=pos(e);
+  if(tool==='tx'){
+    const t=prompt('اكتب النص');if(!t)return;
+    snap();cx.fillStyle=color;const fs=Math.max(14,size*5)*dpr();cx.font='700 '+fs+'px Cairo, sans-serif';
+    cx.textBaseline='middle';cx.textAlign='center';cx.direction=/[\u0600-\u06FF]/.test(t)?'rtl':'ltr';
+    t.split('\n').forEach((ln,i)=>cx.fillText(ln,p.x,p.y+i*fs*1.3));cx.direction='ltr';return;
+  }
+  e.preventDefault();cv.setPointerCapture(e.pointerId);snap();drawing=true;last=p;
+  cx.lineCap='round';cx.lineJoin='round';cx.strokeStyle=tool==='er'?'#fff':color;cx.lineWidth=(tool==='er'?size*3:size)*dpr();
+  cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x+0.01,p.y);cx.stroke();
+});
+cv.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos(e);cx.beginPath();cx.moveTo(last.x,last.y);cx.lineTo(p.x,p.y);cx.stroke();last=p});
+['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>{drawing=false}));
+g('wbun').onclick=()=>{const u=undo.pop();if(u)cx.putImageData(u,0,0)};
+g('wbcl').onclick=()=>{if(!confirm('مسح السبورة كلها؟'))return;snap();cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height)};
+g('wbsv').onclick=()=>cv.toBlob(b=>{if(!b)return;const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;const d=new Date();a.download='sabora-'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)});
+/* image: load, drag, resize, then stamp onto the canvas */
+const place=()=>{fi.style.width=fw+'px';fi.style.left=fx+'px';fi.style.top=fy+'px'};
+g('wbim').onclick=()=>g('wbfile').click();
+g('wbfile').onchange=e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(fUrl)URL.revokeObjectURL(fUrl);fUrl=URL.createObjectURL(f);
+  fi.onload=()=>{fw=Math.min(st.clientWidth*0.6,fi.naturalWidth);const h=fw*fi.naturalHeight/fi.naturalWidth;fx=(st.clientWidth-fw)/2;fy=Math.max(0,(st.clientHeight-h)/2);place();fi.style.display='block';ff.style.display='flex'};
+  fi.src=fUrl;
+};
+const endImg=()=>{fi.style.display='none';ff.style.display='none';fi.removeAttribute('src');if(fUrl){URL.revokeObjectURL(fUrl);fUrl=null}};
+fi.addEventListener('pointerdown',e=>{e.preventDefault();fi.setPointerCapture(e.pointerId);dragging={x:e.clientX-fx,y:e.clientY-fy}});
+fi.addEventListener('pointermove',e=>{if(!dragging)return;fx=e.clientX-dragging.x;fy=e.clientY-dragging.y;place()});
+['pointerup','pointercancel'].forEach(n=>fi.addEventListener(n,()=>{dragging=null}));
+g('wbbig').onclick=()=>{fw=Math.min(fw*1.15,st.clientWidth*3);place()};
+g('wbsm').onclick=()=>{fw=Math.max(40,fw/1.15);place()};
+g('wbno').onclick=endImg;
+g('wbok').onclick=()=>{
+  if(!fi.naturalWidth){endImg();return}
+  snap();const k=cv.width/st.clientWidth,h=fw*fi.naturalHeight/fi.naturalWidth;
+  cx.drawImage(fi,fx*k,fy*k,fw*k,h*k);endImg();
+};
+window.addEventListener('resize',()=>{if(wb.classList.contains('show'))fit()});
+window.openBoard=()=>{wb.classList.add('show');fit()};
+g('wbx').onclick=()=>{endImg();wb.classList.remove('show')};
+})();
 </script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
