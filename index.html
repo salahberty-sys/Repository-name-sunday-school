@@ -95,7 +95,7 @@ header,#segs,#race,#board{position:relative;z-index:1}
 #dir h2{margin:0;color:var(--sun)}
 #par{position:fixed;inset:0;background:#0f0e33f5;z-index:60;display:none;flex-direction:column;padding:16px;gap:12px;overflow:auto}#par.show{display:flex}#par h2{margin:0;color:var(--sun)}.ptabs{display:flex;gap:8px}.ptabs .tool{flex:1;font-size:18px}.ptabs .tool.on{background:var(--sun);color:#2a2257}.pitem{display:flex;align-items:center;gap:8px;background:var(--card);color:var(--ink);border-radius:16px;padding:10px 12px;margin-bottom:8px}.pitem input[type=checkbox]{width:24px;height:24px;flex:none}.pitem .pt{flex:1;min-width:0;font-weight:900;font-size:18px;overflow-wrap:anywhere}.pitem.done .pt{text-decoration:line-through;opacity:.5}.pitem button{border:0;border-radius:10px;padding:6px 9px;font-size:16px;background:#0001}
 .rit{background:var(--card);color:var(--ink);border-radius:16px;padding:10px 12px;margin:8px 0}.rit summary{font-weight:900;font-size:18px;cursor:pointer}.rit input{width:100%;box-sizing:border-box;margin:8px 0;font-size:17px}.rit .ri{border-top:1px solid #0002;padding:8px 2px}.rit .ri b{color:#5b3cc4;font-size:17px}.rit .ri div{white-space:pre-line;font-size:16px;line-height:1.6}
-#asm{position:fixed;inset:0;z-index:70;background:#0f0e33fa;display:none;flex-direction:column;padding:16px;gap:10px;overflow:auto}#asm.show{display:flex}#asm h2{margin:0;color:var(--sun)}.srow{display:flex;align-items:center;gap:8px;background:var(--card);color:var(--ink);border-radius:14px;padding:9px 12px;flex-wrap:wrap}.srow .sn{flex:1;min-width:120px;font-weight:900}.srow .sc{font-weight:700;font-size:14px}.srow a.call{background:#2fd39b;color:#073;border-radius:10px;padding:6px 10px;text-decoration:none;font-weight:900;font-size:14px}.srow.hi{background:#ffe1dc}.bk{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.pw{display:none;margin:8px 0}.pw.show{display:block}.pw input{width:100%;box-sizing:border-box;margin:4px 0;font-size:16px}
+#asm,#hist{position:fixed;inset:0;z-index:70;background:#0f0e33fa;display:none;flex-direction:column;padding:16px;gap:10px;overflow:auto}#asm.show,#hist.show{display:flex}#asm h2,#hist h2{margin:0;color:var(--sun)}.srow{display:flex;align-items:center;gap:8px;background:var(--card);color:var(--ink);border-radius:14px;padding:9px 12px;flex-wrap:wrap}.srow .sn{flex:1;min-width:120px;font-weight:900}.srow .sc{font-weight:700;font-size:14px}.srow a.call{background:#2fd39b;color:#073;border-radius:10px;padding:6px 10px;text-decoration:none;font-weight:900;font-size:14px}.srow.hi{background:#ffe1dc}.bk{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.pw{display:none;margin:8px 0}.pw.show{display:block}.pw input{width:100%;box-sizing:border-box;margin:4px 0;font-size:16px}
 .dh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #dsearch{font-size:18px}
 .dgh{color:var(--sun);font-weight:900;font-size:17px;margin:10px 2px 4px}
@@ -189,6 +189,7 @@ header,#segs,#race,#board{position:relative;z-index:1}
   <div class="tools">
     <button class="tool" id="parbtn">📋 الفقرات</button>
     <button class="tool" id="pweek">🔄 أسبوع جديد</button>
+    <button class="tool" id="hbtn">📈 سجل النقط</button>
     <button class="tool" id="dirbtn">📇 الأطفال</button>
     <button class="tool" id="bdbtn">🎂 أعياد الميلاد</button>
     <button class="tool" id="attbtn">📅 الغياب</button>
@@ -256,7 +257,7 @@ header,#segs,#race,#board{position:relative;z-index:1}
     <span id="dcnt" style="font-size:14px;opacity:.8"></span>
   </div>
   <div id="dlist" style="padding-bottom:20px"></div>
-  <div class="dnote">البيانات بتتحفظ على الجهاز ده بس مش على النت، كل جهاز يستورد الملف لوحده 🔒</div>
+  <div class="dnote">البيانات بتتحفظ على الجهاز وبتتشارك مع المدرسين بالباسورد المشترك بس (مش على جيت هب) 🔒</div>
 </section>
 <section id="dkid"><div class="dcard" id="dcard"></div></section>
 <section id="att">
@@ -274,19 +275,26 @@ header,#segs,#race,#board{position:relative;z-index:1}
     <span id="asum"></span>
     <button class="tool go" id="aall">✅ كله حاضر</button>
     <button class="tool" id="acopy">📋 نسخ الملخص</button>
+    <button class="tool" id="awa">📤 واتساب</button>
     <button class="tool go" id="asumbtn">📊 ملخص الشهر</button>
     <button class="tool" id="aexp">⬇️ تصدير نسخة</button>
     <button class="tool" id="areset">🗑️ مسح غياب اليوم</button>
     <span id="ause" style="font-size:12px;opacity:.7"></span>
   </div>
   <div id="alist" style="padding-bottom:20px"></div>
-  <div class="dnote">الغياب بيتسجل على الجهاز ده بس حسب التاريخ، ومفيش تسجيل تلقائي — كل طفل بيتعلّم حاضر أو غايب بإيدك 🔒</div>
+  <div class="dnote">الغياب بيتسجل حسب التاريخ وبيظهر عند كل المدرسين، ومفيش تسجيل تلقائي — كل طفل بيتعلّم حاضر أو غايب بإيدك 🔒</div>
 </section>
 
 <section id="asm">
   <div class="dh"><h2 style="flex:1">📊 ملخص الشهر</h2><button class="tool" id="asclose">رجوع</button></div>
   <div class="adates"><button class="tool" id="asprev">◀</button><span id="asmon" style="font-weight:900;font-size:18px"></span><button class="tool" id="asnext">▶</button></div>
   <div id="asl" style="padding-bottom:20px"></div>
+</section>
+<section id="hist">
+  <div class="dh"><h2 style="flex:1">📈 سجل النقط</h2><button class="tool" id="hclose">رجوع</button></div>
+  <div class="adates"><button class="tool" id="hprev">◀</button><span id="hmon" style="font-weight:900;font-size:18px"></span><button class="tool" id="hnext">▶</button></div>
+  <div id="hl" style="padding-bottom:20px"></div>
+  <div class="dnote">كل ما تضغط «أسبوع جديد» نقط الأطفال بتتسجل هنا قبل ما تتصفّر 🔒</div>
 </section>
 <section id="win">
   <h1>🏆 أبطال النهاردة 🏆</h1>
@@ -794,6 +802,12 @@ function showBirthdays(sel){
   });
   const nb=D.filter(k=>!parseBirth(k.b)).length;
   if(D.length&&nb){const w=document.createElement('div');w.className='dsub';w.style.marginTop='8px';w.textContent='⚠️ '+nb+' طفل من غير تاريخ ميلاد مقروء';c.appendChild(w)}
+  if(list.length){const pb=document.createElement('button');pb.className='tool';pb.style.cssText='margin-top:8px;margin-inline-end:8px';pb.textContent='🖨️ طباعة';
+    pb.onclick=()=>{const w=window.open('','_blank');if(!w){toast('المتصفح منع نافذة الطباعة 😕');return}
+      const e=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+      w.document.write('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>أعياد ميلاد '+e(AR_MONTHS[mo-1])+'</title><body style="font-family:sans-serif;padding:24px"><h2>🎂 أعياد ميلاد '+e(AR_MONTHS[mo-1])+' - فصل الانبا كاراس</h2><table style="border-collapse:collapse;font-size:20px">'+list.map(({k,p})=>'<tr><td style="padding:6px 14px;border-bottom:1px solid #ccc">'+p.d+' '+e(AR_MONTHS[mo-1])+'</td><td style="padding:6px 14px;border-bottom:1px solid #ccc">'+e(k.n)+'</td></tr>').join('')+'</table><\/body><\/html>');
+      w.document.close();w.focus();setTimeout(()=>w.print(),300)};
+    c.appendChild(pb)}
   const b=document.createElement('button');b.className='tool go';b.style.marginTop='8px';b.textContent='رجوع';b.onclick=()=>$('dkid').classList.remove('show');
   c.appendChild(b);$('dkid').classList.add('show');
 }
@@ -842,7 +856,7 @@ let A={};
 try{const j=JSON.parse(localStorage.getItem('karas5.att.v1')||'null');if(j&&typeof j==='object'&&!Array.isArray(j))A=j}catch(e){}
 /* tolerate old format {date:{key:1}} -> {date:{p:[],a:[key]}} */
 Object.keys(A).forEach(ds=>{const d=A[ds];if(d&&!Array.isArray(d.p)&&!Array.isArray(d.a))A[ds]={p:[],a:Object.keys(d).filter(k=>d[k])}});
-const ATT_MAX=15000;
+const ATT_MAX=300000;
 const attBytes=a=>{try{return new TextEncoder().encode(JSON.stringify(a)).length}catch(e){return JSON.stringify(a).length*2}};
 const asave=()=>{try{localStorage.setItem('karas5.att.v1',JSON.stringify(A))}catch(e){}window.__sync&&window.__sync('att')};
 const trySetAtt=a=>{if(attBytes(a)>ATT_MAX){toast('⚠️ مساحة الغياب مليانة. اعمل ⬇️ تصدير نسخة وبعدين امسح أيام قديمة');return false}A=a;asave();return true};
@@ -879,11 +893,44 @@ function renderAtt(){
   });
 }
 
+/* ---------- سجل النقط ---------- */
+const HK='karas5.hist.v1';
+let H=[];
+try{const j=JSON.parse(localStorage.getItem(HK)||'null');if(Array.isArray(j))H=j}catch(e){}
+const hsave=()=>{try{localStorage.setItem(HK,JSON.stringify(H))}catch(e){}window.__sync&&window.__sync('hist')};
+let hmon=todayStr().slice(0,7);
+function renderHist(){
+  let ml=hmon;try{ml=new Date(hmon+'-15T12:00:00').toLocaleDateString('ar-EG',{month:'long',year:'numeric'})}catch(e){}
+  $('hmon').textContent=ml;
+  const L=$('hl');L.innerHTML='';
+  const ws=H.filter(w=>w&&typeof w.d==='string'&&w.d.startsWith(hmon)&&Array.isArray(w.k)).sort((a,b)=>a.d<b.d?-1:1);
+  const mk=(t,st)=>{const d=document.createElement('div');d.style.cssText=st||'color:#fff;opacity:.85;font-size:14px';d.textContent=t;L.appendChild(d);return d};
+  if(!ws.length){mk('مفيش أسابيع متسجلة في الشهر ده لسه');return}
+  const tot={};ws.forEach(w=>w.k.forEach(x=>{tot[x.n]=(tot[x.n]||0)+(+x.p||0)}));
+  mk('🏆 ترتيب الشهر ('+ws.length+' أسبوع)','color:var(--sun);font-weight:900;margin-top:6px');
+  const medals=['🥇','🥈','🥉'];
+  Object.entries(tot).sort((a,b)=>b[1]-a[1]).forEach(([n,p],i)=>{
+    const row=document.createElement('div');row.className='srow';
+    const a=document.createElement('span');a.className='sn';a.textContent=(medals[i]||(i+1)+'.')+' '+n;
+    const b=document.createElement('span');b.className='sc';b.textContent=p+' نقطة';
+    row.append(a,b);L.appendChild(row);
+  });
+  mk('📅 الأسابيع','color:var(--sun);font-weight:900;margin-top:10px');
+  ws.forEach(w=>{
+    const top=w.k.slice().sort((a,b)=>b.p-a.p).slice(0,3).map(x=>x.n+' ('+x.p+')').join('، ');
+    mk(fmtAr(w.d)+' — الأوائل: '+top);
+  });
+}
+$('hbtn').onclick=()=>{hmon=todayStr().slice(0,7);renderHist();$('hist').classList.add('show')};
+$('hclose').onclick=()=>$('hist').classList.remove('show');
+$('hprev').onclick=()=>{hmon=shiftMon(hmon,-1);renderHist()};
+$('hnext').onclick=()=>{hmon=shiftMon(hmon,1);renderHist()};
+
 /* ---------- أسبوع جديد / ملخص الشهر / نسخة احتياطية ---------- */
 $('pweek').onclick=()=>{
   const b=$('pweek');
   if(b.dataset.armed){delete b.dataset.armed;b.textContent=b.dataset.orig;b.classList.remove('arm');
-    S.kids.forEach(k=>k.p=0);save();['g','r'].forEach(k=>P[k].forEach(i=>{delete i.d}));psave();render();renderPar();sfx.next();toast('بدأنا أسبوع جديد 🔄 النقط والعلامات اتصفّرت');return}
+    {const ks=S.kids.filter(k=>k.p>0).map(k=>({n:k.n,p:k.p}));if(ks.length){H.push({id:uid(),d:todayStr(),k:ks});hsave()}window.__snap&&window.__snap('reset-'+Date.now())}S.kids.forEach(k=>k.p=0);save();['g','r'].forEach(k=>P[k].forEach(i=>{delete i.d}));psave();render();renderPar();sfx.next();toast('بدأنا أسبوع جديد 🔄 النقط والعلامات اتصفّرت');return}
   b.dataset.orig=b.textContent;b.dataset.armed='1';b.classList.add('arm');b.textContent='⚠️ هيصفّر نقط الأطفال وعلامات الفقرات. اضغط تاني للتأكيد';
   toast('تنبيه: لو عايز نسخة احتياطية حمّلها الأول من ⚙️ الإعدادات');
   setTimeout(()=>{if(b.dataset.armed){delete b.dataset.armed;b.textContent=b.dataset.orig;b.classList.remove('arm')}},5000);
@@ -913,7 +960,7 @@ $('asumbtn').onclick=()=>{smon=attDate.slice(0,7);renderSum();$('asm').classList
 $('asclose').onclick=()=>$('asm').classList.remove('show');
 $('asprev').onclick=()=>{smon=shiftMon(smon,-1);renderSum()};$('asnext').onclick=()=>{smon=shiftMon(smon,1);renderSum()};
 $('bkx').onclick=()=>{
-  const data={v:1,t:new Date().toISOString(),board:{segs:S.segs,kids:S.kids,top:S.top},dir:D,att:A,par:P};
+  const data={v:1,t:new Date().toISOString(),board:{segs:S.segs,kids:S.kids,top:S.top},dir:D,att:A,par:P,hist:H};
   const b=new Blob([JSON.stringify(data)],{type:'application/json'});const u=URL.createObjectURL(b);
   const a=document.createElement('a');a.href=u;a.download='sunday-school-backup-'+todayStr()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
   toast('اتحملت النسخة. احفظها في مكان آمن 🔒');
@@ -923,7 +970,7 @@ $('bkf').onchange=async e=>{
   try{const j=JSON.parse(await f.text());
     if(!j||!j.board||!Array.isArray(j.dir)||typeof j.att!=='object'||!j.par)throw 0;
     if(!confirm('هيستبدل كل البيانات الحالية بالنسخة دي. متأكد؟'))return;
-    S={segs:j.board.segs||[...DEF],kids:j.board.kids||[],top:j.board.top??3,cur:0,mute:S.mute,hide:S.hide};D=j.dir;A=j.att;P=j.par;
+    S={segs:j.board.segs||[...DEF],kids:j.board.kids||[],top:j.board.top??3,cur:0,mute:S.mute,hide:S.hide};D=j.dir;A=j.att;P=j.par;if(Array.isArray(j.hist)){H=j.hist;hsave()}
     save();dsave();asave();psave();render();renderDir();renderAtt();renderPar();toast('اتسترجعت النسخة ✅');
   }catch(err){toast('الملف مش نسخة صحيحة ❌')}
 };
@@ -974,6 +1021,13 @@ $('aexp').onclick=()=>{
   const done=()=>toast('اتنسخت نسخة الغياب 📋 احتفظ بيها في أي مكان');
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done).catch(()=>toast('مش قادر أنسخ هنا 😕'));
   else toast('مش قادر أنسخ هنا 😕');
+};
+$('awa').onclick=()=>{
+  const day=dayOf(attDate);const roster=attRoster();
+  const np=roster.filter(r=>day.p.includes(r.key)).length;
+  const absent=roster.filter(r=>day.a.includes(r.key));
+  const txt='غياب فصل الانبا كاراس - '+fmtAr(attDate)+'\nحاضر: '+np+'\nغايب: '+absent.length+(absent.length?'\n'+absent.map(r=>'- '+r.n).join('\n'):'');
+  window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener');
 };
 $('acopy').onclick=()=>{
   const day=dayOf(attDate);const roster=attRoster();
@@ -1066,35 +1120,60 @@ render();
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,reauthenticateWithCredential,EmailAuthProvider,updatePassword} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,setDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,setDoc,getDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyDIto97aye2oVfFUHezL_sqE5k_1P3ys2c",authDomain:"sunday-school-karas.firebaseapp.com",projectId:"sunday-school-karas",storageBucket:"sunday-school-karas.firebasestorage.app",messagingSenderId:"315344566219",appId:"1:315344566219:web:b86b5ec94bfacef102a84e"});
 const auth=getAuth(app),db=getFirestore(app);
 const EMAIL="teachers@sunday-school.local";
 const el=id=>document.getElementById(id);
-const KEYS={board:'karas5.board.v1',dir:'karas5.dir.v1',att:'karas5.att.v1',par:'karas5.par.v1'};
+const KEYS={board:'karas5.board.v1',dir:'karas5.dir.v1',att:'karas5.att.v1',par:'karas5.par.v1',hist:'karas5.hist.v1'};
 const ref=n=>doc(db,'class',n);
 let unsubs=[],timers={},live=false;
-const localEmpty=n=>n==='board'?!(S.kids&&S.kids.length):n==='dir'?!D.length:n==='par'?!(P.g.length+P.r.length):!Object.keys(A).length;
-const pack=n=>n==='board'?{segs:S.segs,kids:S.kids,top:S.top}:n==='dir'?D:n==='par'?P:A;
+const localEmpty=n=>n==='board'?!(S.kids&&S.kids.length):n==='dir'?!D.length:n==='hist'?!H.length:n==='par'?!(P.g.length+P.r.length):!Object.keys(A).length;
+const pack=n=>n==='board'?{segs:S.segs,kids:S.kids,top:S.top}:n==='dir'?D:n==='par'?P:n==='hist'?H:A;
 const payload=n=>({json:JSON.stringify(pack(n)),t:Date.now()});
 const push=n=>setDoc(ref(n),payload(n)).catch(()=>{});
 window.__sync=n=>{if(!live)return;clearTimeout(timers[n]);timers[n]=setTimeout(()=>push(n),700)};
+let attBase={};
+const attSt=(x,k)=>{const d=x||{};return (d.p||[]).includes(k)?'p':(d.a||[]).includes(k)?'a':''};
+/* 3-way merge: keep other teachers' changes, apply only what this device changed since last sync */
+function mergeAtt(local,base,remote){
+  const out=JSON.parse(JSON.stringify(remote));
+  new Set([...Object.keys(local),...Object.keys(base)]).forEach(ds=>{
+    const keys=new Set();
+    [local[ds],base[ds],remote[ds]].forEach(d=>{if(d){(d.p||[]).forEach(k=>keys.add(k));(d.a||[]).forEach(k=>keys.add(k))}});
+    const o=out[ds]||{p:[],a:[]};const p=new Set(o.p||[]),a=new Set(o.a||[]);
+    keys.forEach(k=>{const l=attSt(local[ds],k),b=attSt(base[ds],k);if(l!==b){p.delete(k);a.delete(k);if(l==='p')p.add(k);if(l==='a')a.add(k)}});
+    if(p.size||a.size||remote[ds]||local[ds])out[ds]={p:[...p],a:[...a]};
+  });
+  return out;
+}
+async function snapshot(id,force){
+  try{
+    if(!force){const s=await getDoc(doc(db,'backups',id));if(s.exists())return}
+    const o={t:Date.now()};
+    for(const n of ['board','dir','att','par','hist']){const x=await getDoc(ref(n));if(x.exists())o[n]=x.data().json}
+    await setDoc(doc(db,'backups',id),o);
+  }catch(e){}
+}
+window.__snap=id=>{if(live)snapshot(id,true)};
+function weeklySnap(){const d=new Date();d.setDate(d.getDate()-((d.getDay()+1)%7));const id='w-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');setTimeout(()=>{if(live)snapshot(id,false)},8000)}
 function apply(n,d){
   try{if(!localStorage.getItem('karas5.prebackup')){localStorage.setItem('karas5.prebackup',JSON.stringify({b:localStorage.getItem(KEYS.board),d:localStorage.getItem(KEYS.dir),a:localStorage.getItem(KEYS.att)}))}}catch(e){}
   const v=JSON.parse(d.json);
   if(n==='board'){if(!v||!v.segs)return;const cur=Math.max(0,Math.min(S.cur||0,v.segs.length-1));S={segs:v.segs,kids:v.kids||[],top:v.top??3,cur:cur,mute:S.mute,hide:S.hide};try{localStorage.setItem(KEYS.board,JSON.stringify(S))}catch(e){}render()}
   else if(n==='dir'){if(!Array.isArray(v))return;D=v;try{localStorage.setItem(KEYS.dir,JSON.stringify(D))}catch(e){}renderDir()}
   else if(n==='par'){if(!v||!v.g||!v.r)return;P=v;try{localStorage.setItem(KEYS.par,JSON.stringify(P))}catch(e){}renderPar()}
-  else{if(!v||typeof v!=='object'||Array.isArray(v))return;A=v;try{localStorage.setItem(KEYS.att,JSON.stringify(A))}catch(e){}renderAtt()}
+  else if(n==='hist'){if(!Array.isArray(v))return;const ids=new Set(H.map(x=>x&&x.id));v.forEach(x=>{if(x&&x.id&&!ids.has(x.id))H.push(x)});H.sort((a,b)=>String(a.d)<String(b.d)?-1:1);try{localStorage.setItem(KEYS.hist,JSON.stringify(H))}catch(e){}try{if($('hist').classList.contains('show'))renderHist()}catch(e){}if(H.length!==v.length)window.__sync('hist')}
+  else{if(!v||typeof v!=='object'||Array.isArray(v))return;const m=mergeAtt(A,attBase,v);attBase=JSON.parse(JSON.stringify(v));A=m;try{localStorage.setItem(KEYS.att,JSON.stringify(A))}catch(e){}renderAtt();if(JSON.stringify(m)!==JSON.stringify(v))window.__sync('att')}
 }
 function start(){
-  live=true;
-  for(const n of ['board','dir','att','par']){
+  live=true;weeklySnap();
+  for(const n of ['board','dir','att','par','hist']){
     unsubs.push(onSnapshot(ref(n),snap=>{
       if(snap.metadata.hasPendingWrites)return;
       if(!snap.exists()){if(!localEmpty(n))push(n);return}
       const d=snap.data();
-      if(d.json===JSON.stringify(pack(n)))return;
+      if(d.json===JSON.stringify(pack(n))){if(n==='att'){try{attBase=JSON.parse(d.json)}catch(e){}}return}
       apply(n,d);
     },()=>{}));
   }
