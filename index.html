@@ -135,7 +135,7 @@ header,#segs,#race,#board{position:relative;z-index:1}
 #carols .cl button.on{background:var(--mint);color:#0d3b2c}
 #carols .vw{position:relative;width:100%;max-width:640px;aspect-ratio:16/9;margin:auto;border-radius:12px;overflow:hidden;background:#000}
 #carols iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-#carols .yl{display:block;text-align:center;margin-top:8px;color:inherit;opacity:.8;font-size:14px}
+#carols .yl{display:block;text-align:center;margin:12px auto 0;max-width:640px;padding:12px 16px;border-radius:30px;background:#ff0000;color:#fff;font-weight:900;font-size:17px;text-decoration:none}
 #games{display:none;position:relative;z-index:1;margin:0 16px 14px;padding:14px;border-radius:18px;background:#ffffff14}
 #games.show{display:block}
 #games h3{margin:0 0 10px;font-size:clamp(17px,4.6vw,21px)}
@@ -225,7 +225,7 @@ header,#segs,#race,#board{position:relative;z-index:1}
   </div>
 </header>
 <div id="segs"></div>
-<section id="carols"><h3>🎶 ترانيم أطفال</h3><div class="cl" id="cl"></div><div class="vw" id="vw"></div><a class="yl" id="yl" target="_blank" rel="noopener">افتح على يوتيوب ↗</a></section>
+<section id="carols"><h3>🎶 ترانيم أطفال</h3><div class="cl" id="cl"></div><div class="vw" id="vw"></div><a class="yl" id="yl" target="_blank" rel="noopener">▶ افتح الفيديو على يوتيوب ↗</a></section>
 <section id="games"><h3>🎲 ألعاب للأطفال</h3><div id="gmenu"></div><div id="garea"></div></section>
 <section id="lk"><h3 id="lkh"></h3><div id="lkb"></div><small id="lks"></small></section>
 <div id="race"></div>
@@ -429,14 +429,14 @@ const CAROLS=[['كنيستي كنيستي','6zkkT6OEP1c'],['حبة قش','1HkYon
 let carolSel=-1;
 function showCarol(i){
   carolSel=i;const c=CAROLS[i];
-  $('vw').innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+c[1]+'?rel=0" title="'+c[0]+'" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+  $('vw').innerHTML='<iframe src="https://www.youtube.com/embed/'+c[1]+'?rel=0" title="'+c[0]+'" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
   $('yl').href='https://www.youtube.com/watch?v='+c[1];
   document.querySelectorAll('#cl button').forEach((b,j)=>b.classList.toggle('on',j===i));
 }
 function updateCarols(){
   const show=S.segs[S.cur]==='ترانيم';
   $('carols').classList.toggle('show',show);
-  if(show&&!$('cl').children.length){CAROLS.forEach((c,i)=>{const b=document.createElement('button');b.textContent='▶ '+c[0];b.onclick=()=>showCarol(i);$('cl').appendChild(b)});showCarol(0)}
+  if(show&&!$('cl').children.length){CAROLS.forEach((c,i)=>{const b=document.createElement('button');b.textContent='▶ '+c[0];b.onclick=()=>{showCarol(i);try{$('yl').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}};$('cl').appendChild(b)});showCarol(0)}
   if(!show){$('vw').innerHTML='';$('cl').innerHTML='';}
 }
 const GM={cur:null,timers:[]};
