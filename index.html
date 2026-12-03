@@ -113,6 +113,7 @@ header,#segs,#race,#board{position:relative;z-index:1}
 .dline .dv{direction:ltr}
 .call{background:var(--mint);color:#0d3b2c;border-radius:10px;padding:6px 12px;font-weight:900;text-decoration:none}
 .dnote{font-size:13px;opacity:.75;text-align:center;margin-top:auto;padding-top:8px}
+#winbox{padding-bottom:16px}#wingrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:10px}.wcard{background:var(--card);color:var(--ink);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}.wcard img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;cursor:pointer;background:#0002}.wcard .wc{display:flex;align-items:center;gap:6px;padding:6px 8px;font-weight:900;font-size:14px}.wcard .wc span{flex:1;overflow-wrap:anywhere}.wcard .wc button{border:0;border-radius:10px;padding:5px 8px;background:#0001}#winview{position:fixed;inset:0;z-index:90;background:#000e;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:12px}#winview.show{display:flex}#winview img{max-width:100%;max-height:82vh;border-radius:12px}#winview div{color:#fff;font-weight:900;font-size:18px}
 .arow{display:flex;align-items:center;gap:10px;background:var(--card);color:var(--ink);border-radius:16px;padding:8px 12px;margin-bottom:8px}
 .arow .an{flex:1;min-width:0;font-weight:900;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .arow .ag{font-size:12px;color:#6b6396;font-weight:700}
@@ -315,6 +316,11 @@ header,#segs,#race,#board{position:relative;z-index:1}
   <div class="dh"><h2 style="flex:1">📈 سجل النقط</h2><button class="tool" id="hclose">رجوع</button></div>
   <div class="adates"><button class="tool" id="hprev">◀</button><span id="hmon" style="font-weight:900;font-size:18px"></span><button class="tool" id="hnext">▶</button></div>
   <div id="hl" style="padding-bottom:20px"></div>
+  <div id="winbox">
+    <div style="display:flex;align-items:center;gap:8px;margin-top:6px"><h3 style="flex:1;margin:0;color:var(--sun)">🏆 الفائزون السابقون</h3><button class="tool" id="winadd">➕ أضف صورة</button></div>
+    <input type="file" id="winfile" accept="image/*" style="display:none">
+    <div id="wingrid"></div>
+  </div>
   <div class="dnote">كل ما تضغط «أسبوع جديد» نقط الأطفال بتتسجل هنا قبل ما تتصفّر 🔒</div>
 </section>
 <section id="wb">
@@ -966,7 +972,65 @@ function renderHist(){
     mk(fmtAr(w.d)+' — الأوائل: '+top);
   });
 }
-$('hbtn').onclick=()=>{hmon=todayStr().slice(0,7);renderHist();$('hist').classList.add('show')};
+/* ---------- الفائزون السابقون (صور) ---------- */
+(function(){
+  const grid=$('wingrid'),fi=$('winfile');
+  const wmsg=t=>{try{toast(t)}catch(e){alert(t)}};
+  const vw=document.createElement('div');vw.id='winview';vw.innerHTML='<img alt=""><div></div><button class="tool">إغلاق</button>';document.body.appendChild(vw);
+  vw.onclick=()=>vw.classList.remove('show');
+  async function loadWin(){
+    grid.innerHTML='';
+    const b=window.__boards&&window.__boards.ok()?window.__boards:null;
+    if(!b){grid.textContent='سجّل دخول بالباسورد عشان تشوف الصور وتضيف ☁️';grid.style.cssText='color:#fff;opacity:.85;font-size:14px;display:block';return}
+    grid.style.cssText='';grid.textContent='...';
+    let items=[];try{items=(await b.list()).filter(x=>x.id.startsWith('win_'))}catch(e){grid.textContent='معرفتش أحمّل الصور، اتأكد من النت 📶';return}
+    items.sort((x,y)=>y.t-x.t);
+    grid.textContent=items.length?'':'مفيش صور لسه، اضغط «أضف صورة»';
+    items.forEach(it=>{
+      const c=document.createElement('div');c.className='wcard';
+      const im=document.createElement('img');im.alt=it.title;
+      const w=document.createElement('div');w.className='wc';
+      const sp=document.createElement('span');sp.textContent=it.title;
+      const x=document.createElement('button');x.textContent='🗑️';x.setAttribute('aria-label','مسح');
+      x.onclick=async()=>{if(!confirm('تمسح صورة «'+it.title+'» نهائي؟'))return;try{await b.del(it.id);c.remove()}catch(e){wmsg('معرفتش أمسح 📶')}};
+      w.append(sp,x);c.append(im,w);grid.appendChild(c);
+      b.get(it.id).then(d=>{if(d&&d.img){im.src=d.img;im.onclick=()=>{vw.querySelector('img').src=d.img;vw.querySelector('div').textContent=it.title;vw.classList.add('show')}}}).catch(()=>{});
+    });
+  }
+  function shrink(file){return new Promise((ok,no)=>{
+    const u=URL.createObjectURL(file),im=new Image();
+    im.onerror=()=>{URL.revokeObjectURL(u);no()};
+    im.onload=()=>{
+      let w=Math.min(im.naturalWidth,1000);
+      for(let i=0;i<5;i++){
+        const h=Math.round(im.naturalHeight*w/im.naturalWidth),cn=document.createElement('canvas');cn.width=w;cn.height=h;
+        const x=cn.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
+        for(const q of [0.8,0.65,0.5]){const d=cn.toDataURL('image/jpeg',q);if(d.length<700000){URL.revokeObjectURL(u);return ok(d)}}
+        w=Math.round(w*0.75);
+      }
+      URL.revokeObjectURL(u);no();
+    };
+    im.src=u;
+  })}
+  $('winadd').onclick=()=>{
+    if(!(window.__boards&&window.__boards.ok())){wmsg('لازم تكون مسجل دخول بالباسورد ☁️');return}
+    fi.value='';fi.click();
+  };
+  fi.onchange=async()=>{
+    const f=fi.files&&fi.files[0];if(!f)return;
+    const b=window.__boards&&window.__boards.ok()?window.__boards:null;if(!b){wmsg('لازم تكون مسجل دخول بالباسورد ☁️');return}
+    const cap=prompt('اسم الفائز / الأسبوع (اختياري)','');if(cap===null)return;
+    wmsg('بحفظ الصورة...');
+    try{
+      const img=await shrink(f);
+      const id='win_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+      await b.save(id,(cap||'').trim()||'فائز',img);
+      wmsg('اتضافت الصورة ✅');loadWin();
+    }catch(e){wmsg('معرفتش أحفظ الصورة، جرب صورة تانية أو اتأكد من النت 📶')}
+  };
+  window.__loadWin=loadWin;
+})();
+$('hbtn').onclick=()=>{hmon=todayStr().slice(0,7);renderHist();window.__loadWin&&window.__loadWin();$('hist').classList.add('show')};
 $('hclose').onclick=()=>$('hist').classList.remove('show');
 $('hprev').onclick=()=>{hmon=shiftMon(hmon,-1);renderHist()};
 $('hnext').onclick=()=>{hmon=shiftMon(hmon,1);renderHist()};
@@ -1324,7 +1388,7 @@ g('wbopenl').onclick=async()=>{
   const top=document.createElement('div');top.className='it';const h=document.createElement('b');h.style.flex='1';h.textContent='📂 السبورات المحفوظة';
   const cb=document.createElement('button');cb.className='tool go';cb.textContent='إغلاق';cb.onclick=()=>pl.classList.remove('show');top.append(h,cb);pl.appendChild(top);
   const note=document.createElement('div');note.textContent='...';pl.appendChild(note);
-  let items=[];try{items=await b.list()}catch(e){note.textContent='معرفتش أحمّل القايمة، اتأكد من النت 📶';return}
+  let items=[];try{items=(await b.list()).filter(x=>!x.id.startsWith('win_'))}catch(e){note.textContent='معرفتش أحمّل القايمة، اتأكد من النت 📶';return}
   note.textContent=items.length?'':'مفيش سبورات محفوظة لسه';
   items.forEach(it=>{
     const r=document.createElement('div');r.className='it';
